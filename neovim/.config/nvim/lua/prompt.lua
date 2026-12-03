@@ -33,11 +33,11 @@ local function copy_ref(opts)
 end
 
 -- normal mode: copy just the file path
-vim.keymap.set('n', '<leader>cp', function()
+vim.keymap.set('n', '<leader>yp', function()
   copy_ref {}
 end, { desc = 'Copy file path' })
 
 -- visual mode: copy the file path plus the selected line range
-vim.keymap.set('v', '<leader>cp', function()
+vim.keymap.set('v', '<leader>yl', function()
   copy_ref { visual = true }
 end, { desc = 'Copy file path with line range' })

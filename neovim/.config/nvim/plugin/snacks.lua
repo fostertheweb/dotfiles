@@ -102,7 +102,7 @@ end, { desc = 'Directory' })
 
 vim.keymap.set('n', '<leader>/', function()
   Snacks.picker.lines()
-end, { desc = 'Grep' })
+end, { desc = 'Search' })
 
 vim.keymap.set('n', '<leader>fg', function()
   Snacks.picker.grep { hidden = true, ignored = false }

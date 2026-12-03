@@ -20,10 +20,11 @@ require('which-key').setup {
 
 local wk = require 'which-key'
 wk.add {
-  { '<leader>c', desc = '+Copy' },
-  { '<leader>f', desc = '+Find' },
+  { '<leader>c', desc = '+Conflict' },
+  { '<leader>f', desc = '+Find', mode = { 'n', 'x' } },
   { '<leader>t', desc = '+Test' },
   { '<leader>g', desc = '+Git' },
+  { '<leader>y', desc = '+Yank', mode = { 'n', 'x' } },
   { 'U1', mode = { 'n', 'x' }, desc = '+Line' },
   { 'Uw', mode = { 'n', 'x' }, desc = '+Web' },
 }

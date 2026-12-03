@@ -31,7 +31,8 @@ if utils.is_work_computer() then
   if utils.is_dark_mode() then
     vim.cmd 'colorscheme kintsugi-dark'
   else
-    vim.cmd 'colorscheme south'
+    vim.o.background = 'light'
+    vim.cmd 'colorscheme minisummer'
   end
 else
   if utils.is_dark_mode() then

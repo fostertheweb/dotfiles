@@ -134,8 +134,7 @@ vim.keymap.set('n', '<C-w>f', '<CMD>bn<CR>', { desc = 'Next buffer' })
 vim.keymap.set('n', '<C-w>b', '<CMD>bp<CR>', { desc = 'Previous buffer' })
 
 -- Yank stuff
-vim.keymap.set('x', '<C-y>', "<CMD>'<,'>y+<CR>", { desc = 'Yank visual selection' })
-vim.keymap.set('x', '<leader>y', '"+y<CR>', { desc = 'Yank to clipboard' })
+vim.keymap.set('x', '<leader>yv', '"+y<CR>', { desc = 'Yank to clipboard' })
 
 -- Center cursor after page up/down
 vim.keymap.set('n', '<C-d>', '<C-d>zz', { desc = 'Page down (centered)' })
