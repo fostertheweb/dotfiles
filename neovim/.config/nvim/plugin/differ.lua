@@ -6,6 +6,6 @@ vim.api.nvim_create_autocmd('PackChanged', {
   end,
 })
 
-vim.pack.add { 'https://github.com/undont/differ.nvim' }
+vim.pack.add { 'https://github.com/fostertheweb/differ.nvim' }
 
-require('differ').setup()
+require('differ').setup { merge = { layout = 'inline' } }
