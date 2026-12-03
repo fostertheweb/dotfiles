@@ -18,7 +18,7 @@
     },
     "differ.nvim": {
       "rev": "be104af454c25ae696071228ab5d87fa3bf3cad0",
-      "src": "https://github.com/undont/differ.nvim"
+      "src": "https://github.com/fostertheweb/differ.nvim"
     },
     "diffs.nvim": {
       "rev": "e6d3aa4bb400287ba1a612e28b5cd55e0ba15726",
