@@ -13,7 +13,7 @@ require('differ').setup { merge = { layout = 'inline' } }
 vim.keymap.set('n', '<leader>r', function()
   require('differ.pr.repo').resolve(nil, function(err, coords)
     if err then
-      vim.notify(err.message, vim.log.levels.WARN, { title = 'Needs Review' })
+      vim.notify(err.message, vim.log.levels.WARN, { title = 'Needs your review' })
       return
     end
 
