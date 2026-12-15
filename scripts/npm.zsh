@@ -1,7 +1,6 @@
 #! /usr/bin/env zsh
 
 npm install -g @astrojs/language-server \
-	@earendil-works/pi-coding-agent \
 	@github/copilot-language-server \
 	eslint_d \
 	prettier \

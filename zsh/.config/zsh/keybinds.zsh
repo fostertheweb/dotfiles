@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
-bindkey ^p history-search-backward
-bindkey ^n history-search-forward
+bindkey '^P' history-substring-search-up
+bindkey '^N' history-substring-search-down
 
 # ctrl-z
 # Bring bg process to the fg

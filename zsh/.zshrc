@@ -1,16 +1,15 @@
-zmodload zsh/zprof
-
 bindkey -e
 
 export EDITOR=nvim
 export DOTFILES_PREFIX="$HOME/.dotfiles"
-export ZSH_CONFIG="$HOME/.config/zsh"
+ZSH_CONFIG="$HOME/.config/zsh"
 
 # history configuration
-export HISTFILE=$HOME/.zsh_history
-export HISTSIZE=99999
-export HISTFILESIZE=999999
-export SAVEHIST=$HISTSIZE
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=99999
+SAVEHIST=$HISTSIZE
+HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
+HISTORY_SUBSTRING_SEARCH_FUZZY=1
 
 setopt HIST_FIND_NO_DUPS
 setopt SHARE_HISTORY
@@ -54,7 +53,7 @@ export BAT_THEME=ansi
 export MANPAGER="less -sR --use-color -Dd+r -Du+b"
 
 # Disable fzf Ctrl-T binding
-export FZF_CTRL_T_COMMAND=""
+FZF_CTRL_T_COMMAND=""
 # Open in tmux popup if on tmux, otherwise use --height mode
 export FZF_DEFAULT_OPTS="
   --style minimal
@@ -68,12 +67,9 @@ export FZF_DEFAULT_OPTS="
   --tmux center
   --info hidden
   ${TMUX:+--border sharp}"
-export FZF_CTRL_R_OPTS="
+FZF_CTRL_R_OPTS="
   --bind 'ctrl-y:execute-silent(echo -n {2..} | pbcopy)+abort'
   --header 'Press CTRL-Y to copy command into clipboard'"
-
-# prompt
-eval "$(starship init zsh)"
 
 # thef*ck
 eval "$(thefuck --alias)"
@@ -109,18 +105,20 @@ source "$ZSH_CONFIG/config.zsh"
 add-zsh-hook chpwd load-nvmrc
 # load-nvmrc
 
-# Essential plugins loaded immediately (needed for interactive use)
-source $(brew --prefix)/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-
 _lazy_load_plugins() {
   if [[ -z "$_PLUGINS_LOADED" ]]; then
     source <(fzf --zsh)
     source $HOME/.local/share/zsh/plugins/fzf-tab.plugin.zsh
-    source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
     source $(brew --prefix)/share/zsh-history-substring-search/zsh-history-substring-search.zsh
-    export _PLUGINS_LOADED=1
+    _PLUGINS_LOADED=1
   fi
 }
+
+ZTHEME_SHELL_DEFAULTS=0
+ZTHEME_KEY_BINDINGS=0
+ZTHEME_FOCUS_REPORTING=0
+
+eval "$(ztheme init zsh)"
 
 # For interactive shells, set up lazy loading
 # Load plugins after first prompt is shown
@@ -135,5 +133,3 @@ if [[ $- == *i* ]]; then
 else
   _lazy_load_plugins
 fi
-
-# Show profiling info on demand with `zprof` command
