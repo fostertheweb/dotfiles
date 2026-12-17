@@ -1,6 +1,6 @@
 # fostertheweb's dotfiles
 
-<img width="1512" height="982" alt="Screenshot 2025-08-14 at 17 03 53" src="https://github.com/user-attachments/assets/8f9258ad-1efc-43a1-94d7-ccfda35bec2d" />
+<img width="1512" height="982" alt="image" src="https://github.com/user-attachments/assets/68677e2b-e74f-4b03-86f3-fdcd20fc2524" />
 
 ## Setup
 
