@@ -99,26 +99,38 @@ source "$ZSH_CONFIG/functions/jobs.zsh"
 source "$ZSH_CONFIG/functions/node.zsh"
 source "$ZSH_CONFIG/functions/search.zsh"
 
-source "$ZSH_CONFIG/keybinds.zsh"
 source "$ZSH_CONFIG/config.zsh"
 
 add-zsh-hook chpwd load-nvmrc
 # load-nvmrc
+
+source $(brew --prefix)/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+source "$ZSH_CONFIG/keybinds.zsh"
 
 _lazy_load_plugins() {
   if [[ -z "$_PLUGINS_LOADED" ]]; then
     source <(fzf --zsh)
     source $HOME/.local/share/zsh/plugins/fzf-tab.plugin.zsh
     source $(brew --prefix)/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+
+    if [[ -r "$HOME/.local/share/deja/init.zsh" ]]; then
+      source "$HOME/.local/share/deja/init.zsh"
+    else
+      eval "$(deja init zsh)"
+    fi
+
     _PLUGINS_LOADED=1
   fi
 }
 
-ZTHEME_SHELL_DEFAULTS=0
-ZTHEME_KEY_BINDINGS=0
-ZTHEME_FOCUS_REPORTING=0
-
-eval "$(ztheme init zsh)"
+export DEJA_CYCLE_KEY='^X'
+export DEJA_TOGGLE_KEY=
+export DEJA_CYCLE_FUZZY_KEY=
+export DEJA_CYCLE_FUZZY_BACK_KEY=
+export DEJA_TOGGLE_EMPTY_KEY=
+export DEJA_ACCEPT_KEY='^F'
+export DEJA_WORD_ACCEPT_KEY=
+export DEJA_DISMISS_KEY=
 
 # For interactive shells, set up lazy loading
 # Load plugins after first prompt is shown
@@ -133,3 +145,61 @@ if [[ $- == *i* ]]; then
 else
   _lazy_load_plugins
 fi
+# >>> paneship initialize >>>
+if ((! $+commands[paneship])); then
+  return 0 2>/dev/null || true
+fi
+typeset -g PANESHIP_BIN="${commands[paneship]}"
+
+if ! "$PANESHIP_BIN" daemon ping >/dev/null 2>&1; then
+  "$PANESHIP_BIN" daemon >/dev/null 2>&1 &|
+fi
+
+zmodload zsh/datetime
+autoload -Uz add-zsh-hook
+typeset -gF PANESHIP_CMD_START=0
+typeset -g PANESHIP_LAST_CMD=""
+
+paneship_preexec() {
+  PANESHIP_CMD_START=$EPOCHREALTIME
+  PANESHIP_LAST_CMD="$1"
+}
+
+paneship_precmd() {
+  local exit_code=$?
+  if [[ "$PANESHIP_LAST_CMD" == git\ * ]]; then
+    "$PANESHIP_BIN" invalidate --cwd "$PWD" >/dev/null 2>&1
+  fi
+  PANESHIP_LAST_CMD=""
+  local -a duration_arg
+  if ((PANESHIP_CMD_START > 0)); then
+    local -F now=$EPOCHREALTIME
+    local -F elapsed=$((now - PANESHIP_CMD_START))
+    local -i elapsed_ms=$((elapsed * 1000))
+    if ((elapsed_ms < 0)); then
+      elapsed_ms=0
+    fi
+    duration_arg=(--duration-ms "$elapsed_ms")
+  fi
+  local rendered
+  rendered="$("$PANESHIP_BIN" render --shell zsh --layout split --exit-code "$exit_code" --width "${COLUMNS:-80}" --cwd "$PWD" "${duration_arg[@]}" 2>/dev/null)" || rendered=""
+  if [[ -z "$rendered" || "$rendered" != *$'\x1f'* ]]; then
+    PROMPT='%n@%m:%~ %# '
+    RPROMPT=''
+  else
+    local paneship_left="${rendered%%$'\x1f'*}"
+    local paneship_rest="${rendered#*$'\x1f'}"
+    local paneship_right="${paneship_rest%%$'\n'*}"
+    local paneship_cursor="${paneship_rest#*$'\n'}"
+    PROMPT="${paneship_left}
+${paneship_cursor}"
+    RPROMPT="${paneship_right}"
+  fi
+  PANESHIP_CMD_START=0
+}
+
+add-zsh-hook -D preexec paneship_preexec 2>/dev/null
+add-zsh-hook -D precmd paneship_precmd 2>/dev/null
+add-zsh-hook preexec paneship_preexec
+add-zsh-hook precmd paneship_precmd
+# <<< paneship initialize <<<
