@@ -101,6 +101,8 @@ source "$ZSH_CONFIG/functions/search.zsh"
 
 source "$ZSH_CONFIG/config.zsh"
 
+PROMPT='%F{cyan}%1~ %F{white}%# '
+
 add-zsh-hook chpwd load-nvmrc
 # load-nvmrc
 
@@ -145,61 +147,5 @@ if [[ $- == *i* ]]; then
 else
   _lazy_load_plugins
 fi
-# >>> paneship initialize >>>
-if ((! $+commands[paneship])); then
-  return 0 2>/dev/null || true
-fi
-typeset -g PANESHIP_BIN="${commands[paneship]}"
 
-if ! "$PANESHIP_BIN" daemon ping >/dev/null 2>&1; then
-  "$PANESHIP_BIN" daemon >/dev/null 2>&1 &|
-fi
-
-zmodload zsh/datetime
-autoload -Uz add-zsh-hook
-typeset -gF PANESHIP_CMD_START=0
-typeset -g PANESHIP_LAST_CMD=""
-
-paneship_preexec() {
-  PANESHIP_CMD_START=$EPOCHREALTIME
-  PANESHIP_LAST_CMD="$1"
-}
-
-paneship_precmd() {
-  local exit_code=$?
-  if [[ "$PANESHIP_LAST_CMD" == git\ * ]]; then
-    "$PANESHIP_BIN" invalidate --cwd "$PWD" >/dev/null 2>&1
-  fi
-  PANESHIP_LAST_CMD=""
-  local -a duration_arg
-  if ((PANESHIP_CMD_START > 0)); then
-    local -F now=$EPOCHREALTIME
-    local -F elapsed=$((now - PANESHIP_CMD_START))
-    local -i elapsed_ms=$((elapsed * 1000))
-    if ((elapsed_ms < 0)); then
-      elapsed_ms=0
-    fi
-    duration_arg=(--duration-ms "$elapsed_ms")
-  fi
-  local rendered
-  rendered="$("$PANESHIP_BIN" render --shell zsh --layout split --exit-code "$exit_code" --width "${COLUMNS:-80}" --cwd "$PWD" "${duration_arg[@]}" 2>/dev/null)" || rendered=""
-  if [[ -z "$rendered" || "$rendered" != *$'\x1f'* ]]; then
-    PROMPT='%n@%m:%~ %# '
-    RPROMPT=''
-  else
-    local paneship_left="${rendered%%$'\x1f'*}"
-    local paneship_rest="${rendered#*$'\x1f'}"
-    local paneship_right="${paneship_rest%%$'\n'*}"
-    local paneship_cursor="${paneship_rest#*$'\n'}"
-    PROMPT="${paneship_left}
-${paneship_cursor}"
-    RPROMPT="${paneship_right}"
-  fi
-  PANESHIP_CMD_START=0
-}
-
-add-zsh-hook -D preexec paneship_preexec 2>/dev/null
-add-zsh-hook -D precmd paneship_precmd 2>/dev/null
-add-zsh-hook preexec paneship_preexec
-add-zsh-hook precmd paneship_precmd
-# <<< paneship initialize <<<
+source /Users/jonathan/.config/broot/launcher/bash/br
